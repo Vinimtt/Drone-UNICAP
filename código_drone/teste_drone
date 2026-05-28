@@ -1,0 +1,56 @@
+import time
+from pymavlink import mavutil
+
+print("Iniciando simulador MAVLink leve...")
+conexao = mavutil.mavlink_connection('udpout:127.0.0.1:14550', source_system=1)
+
+# Armazena o momento exato em que o script começou
+tempo_inicial = time.time()
+cont = 0
+
+while True:
+    # Calcula os milissegundos decorridos desde o início do script
+    tempo_boot_ms = int((time.time() - tempo_inicial) * 1000)
+
+    # 1. Envia o pacote HEARTBEAT
+    conexao.mav.heartbeat_send(
+        mavutil.mavlink.MAV_TYPE_QUADROTOR,
+        mavutil.mavlink.MAV_AUTOPILOT_ARDUPILOTMEGA,
+        0, 0, 4
+    )
+    
+    # 2. Envia dados de ATTITUDE (com o tempo corrigido)
+    conexao.mav.attitude_send(
+        tempo_boot_ms, # Agora o número está dentro do limite correto!
+        0.1,  # Roll
+        -0.1, # Pitch
+        0.0,  # Yaw
+        0.0, 0.0, 0.0 
+    )
+    
+    print(f"Pacotes MAVLink enviados ({cont}) - Tempo: {tempo_boot_ms}ms")
+    cont += 1
+    time.sleep(1)
+    
+    
+    
+    
+    
+    #1. Entra na pasta do projeto
+#cd ~/meu_drone
+
+# 2. Ativa o ambiente virtual
+#source venv/bin/activate
+
+# 3. Executa o script que simula o drone
+#python3 simular_drone.py
+
+
+# 1. Entra na pasta do projeto
+#cd ~/meu_drone
+
+# 2. Ativa o ambiente virtual nesta nova janela
+#source venv/bin/activate
+
+# 3. Executa o MAVProxy escutando a porta UDP
+#mavproxy.py --master=udpin:127.0.0.1:14550
